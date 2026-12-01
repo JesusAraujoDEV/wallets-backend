@@ -8,7 +8,7 @@ function nextStateAfterRun(recurring) {
   if (recurring.frequency === 'once') {
     return { isActive: false, nextDate: recurring.nextDate };
   }
-  return { isActive: true, nextDate: calculateNextDate(recurring.nextDate, recurring.frequency) };
+  return { isActive: true, nextDate: calculateNextDate(recurring.nextDate, recurring.frequency, recurring.startDate) };
 }
 
 module.exports = { nextStateAfterRun };

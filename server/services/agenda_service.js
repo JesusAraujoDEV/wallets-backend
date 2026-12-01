@@ -27,7 +27,7 @@ async function buildRecurringForecast(userId, startDate, endDate) {
       isActive: true,
       nextDate: { [Op.lte]: endDate },
     },
-    attributes: ['id', 'type', 'nextDate', 'amount', 'description', 'frequency'],
+    attributes: ['id', 'type', 'nextDate', 'startDate', 'amount', 'description', 'frequency'],
     order: [['nextDate', 'ASC'], ['id', 'ASC']],
     raw: true,
   });
@@ -48,7 +48,7 @@ async function buildRecurringForecast(userId, startDate, endDate) {
       }
 
       if (recurring.frequency === 'once') break;
-      cursorDate = calculateNextDate(cursorDate, recurring.frequency);
+      cursorDate = calculateNextDate(cursorDate, recurring.frequency, recurring.startDate);
     }
   }
 
