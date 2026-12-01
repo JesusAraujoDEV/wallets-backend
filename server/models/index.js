@@ -11,6 +11,8 @@ const { OtpCode, OtpCodeSchema } = require('./otp_code.model');
 const { ExchangeRate, ExchangeRateSchema } = require('./exchange_rate.model');
 const { Tag, TagSchema } = require('./tag.model');
 const { TransactionTag, TransactionTagSchema } = require('./transaction_tag.model');
+const { SavingsGoal, SavingsGoalSchema } = require('./savings_goal.model');
+const { SavingsContribution, SavingsContributionSchema } = require('./savings_contribution.model');
 
 function setupModels(sequelize) {
   // 1. Inicializar
@@ -27,6 +29,8 @@ function setupModels(sequelize) {
   ExchangeRate.init(ExchangeRateSchema, ExchangeRate.config(sequelize));
   Tag.init(TagSchema, Tag.config(sequelize));
   TransactionTag.init(TransactionTagSchema, TransactionTag.config(sequelize));
+  SavingsGoal.init(SavingsGoalSchema, SavingsGoal.config(sequelize));
+  SavingsContribution.init(SavingsContributionSchema, SavingsContribution.config(sequelize));
 
   // 2. Asociar
   User.associate(sequelize.models);
@@ -42,6 +46,8 @@ function setupModels(sequelize) {
   ExchangeRate.associate(sequelize.models);
   Tag.associate(sequelize.models);
   TransactionTag.associate(sequelize.models);
+  SavingsGoal.associate(sequelize.models);
+  SavingsContribution.associate(sequelize.models);
 
   return sequelize.models;
 }

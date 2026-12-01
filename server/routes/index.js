@@ -82,6 +82,11 @@ function buildApiRouter() {
     router.use('/tags', tagRouter);
   } catch (e) { console.error('Failed to mount /tags router:', e.message); }
 
+  try {
+    const savingsGoalRouter = require('./savings_goal_router');
+    router.use('/savings-goals', savingsGoalRouter);
+  } catch (e) { console.error('Failed to mount /savings-goals router:', e.message); }
+
   return router;
 }
 

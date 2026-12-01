@@ -99,6 +99,7 @@ Formato de error global (referencial):
 | Debts | `/api/debts` | 6 |
 | Agenda | `/api/agenda` | 1 |
 | Telegram | `/api/telegram` | 4 |
+| Savings Goals | `/api/savings-goals` | 7 |
 
 ---
 
@@ -1662,6 +1663,24 @@ Response:
 	"ok": true
 }
 ```
+
+---
+
+### 15) Savings Goals
+
+Metas de ahorro. Body y respuesta en `snake_case`. Cada meta devuelta incluye campos derivados (calculados en `server/services/savings_goals/schedule.js`): `saved_amount`, `remaining_amount`, `progress` (0..1), `periods_remaining`, `installment_amount` (null si no quedan períodos), `next_contribution_date`, `expected_saved_amount`, `status` (`completed` | `on_track` | `behind` | `overdue`). Contrato completo en Swagger (`/api-docs`, tag `SavingsGoals`).
+
+| Método | Ruta | Body / Query | `data` |
+|---|---|---|---|
+| GET | `/api/savings-goals` | `?archived=true` incluye archivadas | `SavingsGoal[]` |
+| POST | `/api/savings-goals` | `{name, target_amount, currency, target_date, frequency, start_date?, icon?, color?}` | `SavingsGoal` |
+| GET | `/api/savings-goals/{id}` | — | `SavingsGoal` + `contributions[]` (fecha desc) |
+| PUT | `/api/savings-goals/{id}` | parcial: mismos campos + `archived` | `SavingsGoal` |
+| DELETE | `/api/savings-goals/{id}` | — | `{}` |
+| POST | `/api/savings-goals/{id}/contributions` | `{amount, date, note?}` | `{contribution, goal}` |
+| DELETE | `/api/savings-goals/{id}/contributions/{contributionId}` | — | `{goal}` |
+
+`frequency`: `weekly` (cada 7 días desde `start_date`), `twice_monthly` (días 1 y 15), `monthly` (mismo día que `start_date`, ajustado a fin de mes).
 
 ---
 
