@@ -427,7 +427,8 @@ Response:
 		"name": "Banesco",
 		"type": "bank",
 		"currency": "USD",
-		"balance": 240.5
+		"balance": 240.5,
+		"allowNegativeBalance": false
 	}
 ]
 ```
@@ -441,9 +442,12 @@ Payload:
 	"name": "Efectivo",
 	"type": "efectivo",
 	"currency": "USD",
-	"balance": 100
+	"balance": 100,
+	"allowNegativeBalance": false
 }
 ```
+
+`allowNegativeBalance` (opcional, default `false`): si es `true`, los gastos, confirmaciones de pendientes y abonos a deudas no validan fondos y el balance puede quedar negativo (usuarios que solo registran entradas/salidas).
 
 Response:
 ```json
@@ -462,7 +466,8 @@ Payload:
 ```json
 {
 	"name": "Caja Chica",
-	"balance": 150.75
+	"balance": 150.75,
+	"allowNegativeBalance": true
 }
 ```
 

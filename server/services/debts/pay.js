@@ -4,6 +4,7 @@ const { sequelize, models } = require('../../libs/sequelize');
 const { BadRequestError, NotFoundError } = require('../../utils/errors');
 const { getUsdRateByDate, resolveDateUtc } = require('../exchange_rate_service');
 const { calcPaidAmount, computeStatus } = require('./shared');
+const { assertSufficientFunds } = require('../accounts/assert_funds');
 
 async function payDebt(userId, debtId, payData) {
   const { amount, currency, accountId, date, categoryId, exchangeRate } = payData;
@@ -109,9 +110,7 @@ async function payDebt(userId, debtId, payData) {
       throw new BadRequestError(`Conversión no soportada entre deuda ${debtCurrency} y cuenta ${accountCurrency}.`);
     }
 
-    if (isExpense && Number(account.balance) < Number(convertedAmount)) {
-      throw new BadRequestError('Fondos insuficientes para completar el abono.');
-    }
+    if (isExpense) assertSufficientFunds(account, convertedAmount, 'Fondos insuficientes para completar el abono.');
 
     if (accountCurrency === 'VES' && exchangeRateUsed == null) {
       const { getVesPerUsdByDate } = require('../transaction_service');

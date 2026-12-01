@@ -14,6 +14,9 @@
  *           description: Balance como string decimal
  *         currency:
  *           type: string
+ *         allowNegativeBalance:
+ *           type: boolean
+ *           description: Si es true, los gastos pueden dejar el balance en negativo (sin validación de fondos)
  *         userId:
  *           type: integer
  *       required: [id, name, balance, currency]
@@ -26,6 +29,10 @@
  *           type: string
  *         currency:
  *           type: string
+ *         allowNegativeBalance:
+ *           type: boolean
+ *           default: false
+ *           description: Si es true, los gastos pueden dejar el balance en negativo (sin validación de fondos)
  *       required: [name, balance, currency]
  *     AccountUpdate:
  *       type: object
@@ -36,6 +43,9 @@
  *           type: string
  *         currency:
  *           type: string
+ *         allowNegativeBalance:
+ *           type: boolean
+ *           description: Si es true, los gastos pueden dejar el balance en negativo (sin validación de fondos)
  */
 
 /**

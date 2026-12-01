@@ -1,6 +1,7 @@
 const { sequelize, models } = require('../../libs/sequelize');
 const { BadRequestError } = require('../../utils/errors');
 const { getVesPerUsdByDate } = require('./exchange');
+const { assertSufficientFunds } = require('../accounts/assert_funds');
 const { findOrCreateCategoryByName, findCategoryGroupIdByBehavior } = require('./category_helpers');
 
 async function createTransactionInT(t, userId, txData) {
@@ -51,16 +52,11 @@ async function createTransactionInT(t, userId, txData) {
       throw new BadRequestError('La moneda de la transacción debe coincidir con la moneda de la cuenta.');
     }
 
-    if (applyBalance && categoryType === 'gasto' && Number(account.balance) < Number(amount)) {
-      throw new BadRequestError('Fondos insuficientes para completar la transacción.');
-    }
+    if (applyBalance && categoryType === 'gasto') assertSufficientFunds(account, amount);
   }
 
   if (applyBalance && account) {
     const newBalance = Number(account.balance) + Number(delta);
-    if (newBalance < 0) {
-      throw new BadRequestError('Fondos insuficientes para completar la transacción.');
-    }
     await account.update({ balance: newBalance }, { transaction: t });
   }
 

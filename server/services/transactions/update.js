@@ -1,6 +1,6 @@
 const { sequelize, models } = require('../../libs/sequelize');
-const { BadRequestError } = require('../../utils/errors');
 const { getVesPerUsdByDate } = require('./exchange');
+const { assertSufficientFunds } = require('../accounts/assert_funds');
 
 async function updateTransaction(txId, userId, txData) {
   const { description, amount, date, categoryId, accountId, currency } = txData;
@@ -34,9 +34,7 @@ async function updateTransaction(txId, userId, txData) {
 
     if (oldTx.status === 'completed') {
       const newDelta = newCategoryType === 'ingreso' ? Number(newAmount) : -Number(newAmount);
-      if (newCategoryType === 'gasto' && Number(newAccount.balance) < Number(newAmount)) {
-        throw new BadRequestError('Fondos insuficientes para completar la transacción.');
-      }
+      if (newCategoryType === 'gasto') assertSufficientFunds(newAccount, newAmount);
       await newAccount.update({ balance: Number(newAccount.balance) + newDelta }, { transaction: t });
     }
 

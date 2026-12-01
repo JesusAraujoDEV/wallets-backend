@@ -1,6 +1,7 @@
 const { sequelize, models } = require('../../libs/sequelize');
 const { BadRequestError } = require('../../utils/errors');
 const { getVesPerUsdByDate } = require('./exchange');
+const { assertSufficientFunds } = require('../accounts/assert_funds');
 const { syncLinkedDebtStatus } = require('./debt_sync');
 
 async function confirmPendingTransaction(txId, userId, confirmPayload = {}) {
@@ -39,15 +40,10 @@ async function confirmPendingTransaction(txId, userId, confirmPayload = {}) {
       throw new BadRequestError('La moneda final debe coincidir con la moneda de la cuenta seleccionada.');
     }
 
-    if (category.type === 'gasto' && Number(account.balance) < finalAmount) {
-      throw new BadRequestError('Fondos insuficientes para completar la transacción.');
-    }
+    if (category.type === 'gasto') assertSufficientFunds(account, finalAmount);
 
     const delta = category.type === 'ingreso' ? finalAmount : -finalAmount;
     const newBalance = Number(account.balance) + Number(delta);
-    if (newBalance < 0) {
-      throw new BadRequestError('Fondos insuficientes para completar la transacción.');
-    }
 
     let amountUsd = null;
     let exchangeRateUsed = null;

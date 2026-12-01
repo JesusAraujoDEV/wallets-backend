@@ -27,6 +27,12 @@ const AccountSchema = {
     type: DataTypes.DECIMAL(15, 2),
     defaultValue: 0,
   },
+  allowNegativeBalance: {
+    allowNull: false,
+    type: DataTypes.BOOLEAN,
+    field: 'allow_negative_balance',
+    defaultValue: false,
+  },
   userId: {
     allowNull: false,
     type: DataTypes.INTEGER,

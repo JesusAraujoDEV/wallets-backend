@@ -3,7 +3,7 @@ const txService = require('./transaction_service');
 
 async function list(userId) {
   const rows = await models.Account.findAll({
-    attributes: ['id', 'name', 'type', 'currency', 'balance', ['user_id', 'userId']],
+    attributes: ['id', 'name', 'type', 'currency', 'balance', ['allow_negative_balance', 'allowNegativeBalance'], ['user_id', 'userId']],
     where: { userId },
     order: [['name', 'ASC']],
     raw: true,
@@ -11,8 +11,8 @@ async function list(userId) {
   return rows;
 }
 
-async function create(userId, { name, type = 'efectivo', currency, balance = 0 }) {
-  const created = await models.Account.create({ name, type, currency, balance, userId });
+async function create(userId, { name, type = 'efectivo', currency, balance = 0, allowNegativeBalance = false }) {
+  const created = await models.Account.create({ name, type, currency, balance, allowNegativeBalance, userId });
   return { id: created.id };
 }
 
@@ -23,6 +23,7 @@ async function update(accountId, userId, payload) {
   const updates = {};
   if (typeof payload.name === 'string') updates.name = payload.name;
   if (typeof payload.currency === 'string') updates.currency = payload.currency;
+  if (typeof payload.allowNegativeBalance === 'boolean') updates.allowNegativeBalance = payload.allowNegativeBalance;
   if (Object.keys(updates).length) await account.update(updates);
 
   if (payload.balance !== undefined && payload.balance !== null && payload.balance !== '') {
