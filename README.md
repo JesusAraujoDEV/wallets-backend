@@ -952,6 +952,8 @@ Response:
 }
 ```
 
+`frequency`: `weekly`, `monthly`, `yearly` u `once`. `once` = pago único en `startDate` (cuotas no periódicas, p. ej. Cashea o una cuota universitaria): el worker crea la transacción igual que las demás (`manual` → `pending`, `auto` → `completed`) y en vez de calcular otra fecha deja la recurrencia en `isActive: false`. `pay-now` sobre una `once` también la desactiva. La agenda la cuenta solo si `nextDate` cae en la ventana.
+
 #### GET /api/recurring-transactions
 Descripción: lista transacciones recurrentes.
 

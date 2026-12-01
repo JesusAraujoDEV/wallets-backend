@@ -1,7 +1,7 @@
 const dayjs = require('dayjs');
 const { Op, literal } = require('sequelize');
 const { models } = require('../libs/sequelize');
-const { calculateNextDate } = require('./recurring_worker_service');
+const { calculateNextDate } = require('./recurring/calculate_next_date');
 
 function parseDecimal(value) {
   const parsed = Number(value);
@@ -47,6 +47,7 @@ async function buildRecurringForecast(userId, startDate, endDate) {
         });
       }
 
+      if (recurring.frequency === 'once') break;
       cursorDate = calculateNextDate(cursorDate, recurring.frequency);
     }
   }

@@ -5,7 +5,7 @@ const Joi = require('joi');
 const dateOnly = Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).message('date must be in YYYY-MM-DD format');
 
 const recurringType = Joi.string().valid('ingreso', 'gasto');
-const frequency = Joi.string().valid('weekly', 'monthly', 'yearly');
+const frequency = Joi.string().valid('weekly', 'monthly', 'yearly', 'once');
 const executionMode = Joi.string().valid('auto', 'manual');
 const currencyCode = Joi.string().trim().uppercase().pattern(/^[A-Z]{3}$/);
 const nullableAccount = Joi.alternatives().try(

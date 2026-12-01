@@ -4,7 +4,7 @@ const dayjs = require('dayjs');
 const { sequelize, models } = require('../../libs/sequelize');
 const { BadRequestError, NotFoundError } = require('../../utils/errors');
 const transactionService = require('../transaction_service');
-const { calculateNextDate } = require('../recurring_worker_service');
+const { nextStateAfterRun } = require('./next_state');
 const { shapeRecurringTransaction } = require('./shared');
 
 async function payNowRecurringTransaction(userId, recurringId, payload = {}) {
@@ -47,8 +47,7 @@ async function payNowRecurringTransaction(userId, recurringId, payload = {}) {
       debtId: recurring.debtId || null,
     });
 
-    const newNextDate = calculateNextDate(recurring.nextDate, recurring.frequency);
-    await recurring.update({ nextDate: newNextDate }, { transaction: t });
+    await recurring.update(nextStateAfterRun(recurring), { transaction: t });
 
     return shapeRecurringTransaction(recurring);
   });

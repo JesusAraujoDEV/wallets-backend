@@ -4,27 +4,9 @@ const { Op } = require('sequelize');
 
 const { sequelize, models } = require('../libs/sequelize');
 const transactionService = require('./transaction_service');
+const { nextStateAfterRun } = require('./recurring/next_state');
 
 let recurringWorkerTask = null;
-
-function calculateNextDate(currentDate, frequency) {
-  const base = dayjs(currentDate);
-  if (!base.isValid()) {
-    throw new Error('Fecha recurrente invalida.');
-  }
-
-  if (frequency === 'weekly') {
-    return base.add(1, 'week').format('YYYY-MM-DD');
-  }
-  if (frequency === 'monthly') {
-    return base.add(1, 'month').format('YYYY-MM-DD');
-  }
-  if (frequency === 'yearly') {
-    return base.add(1, 'year').format('YYYY-MM-DD');
-  }
-
-  throw new Error('Frecuencia recurrente invalida.');
-}
 
 async function processRecurringTransaction(recurringId, userIdFilter, today) {
   return await sequelize.transaction(async (transaction) => {
@@ -71,8 +53,7 @@ async function processRecurringTransaction(recurringId, userIdFilter, today) {
       debtId: recurring.debtId || null,
     });
 
-    const newNextDate = calculateNextDate(recurring.nextDate, recurring.frequency);
-    await recurring.update({ nextDate: newNextDate }, { transaction });
+    await recurring.update(nextStateAfterRun(recurring), { transaction });
 
     return true;
   });
@@ -132,5 +113,4 @@ function startRecurringWorkerCron() {
 module.exports = {
   processDueTransactions,
   startRecurringWorkerCron,
-  calculateNextDate,
 };

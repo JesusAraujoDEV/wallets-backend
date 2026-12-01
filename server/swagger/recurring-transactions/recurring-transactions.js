@@ -31,7 +31,8 @@
  *           type: string
  *         frequency:
  *           type: string
- *           enum: [weekly, monthly, yearly]
+ *           enum: [weekly, monthly, yearly, once]
+ *           description: "'once' = un solo pago en startDate; tras crear la transaccion (o pay-now) la recurrencia queda isActive=false."
  *         startDate:
  *           type: string
  *           format: date
@@ -68,7 +69,8 @@
  *           maxLength: 255
  *         frequency:
  *           type: string
- *           enum: [weekly, monthly, yearly]
+ *           enum: [weekly, monthly, yearly, once]
+ *           description: "'once' = un solo pago en startDate; tras crear la transaccion (o pay-now) la recurrencia queda isActive=false."
  *         startDate:
  *           type: string
  *           format: date
@@ -107,7 +109,8 @@
  *           maxLength: 255
  *         frequency:
  *           type: string
- *           enum: [weekly, monthly, yearly]
+ *           enum: [weekly, monthly, yearly, once]
+ *           description: "'once' = un solo pago en startDate; tras crear la transaccion (o pay-now) la recurrencia queda isActive=false."
  *         startDate:
  *           type: string
  *           format: date
