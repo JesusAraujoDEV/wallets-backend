@@ -98,7 +98,7 @@ Formato de error global (referencial):
 | Budgets | `/api/budgets` | 5 |
 | Debts | `/api/debts` | 6 |
 | Agenda | `/api/agenda` | 1 |
-| Telegram | `/api/telegram` | 4 |
+| Telegram | `/api/telegram` | 3 |
 | Savings Goals | `/api/savings-goals` | 7 |
 
 ---
@@ -1628,48 +1628,8 @@ Response:
 }
 ```
 
-#### GET /api/telegram/session
-Descripción: obtiene sesión por chatId.
-
-Payload:
-```json
-{
-	"query": {
-		"chatId": 123456789
-	}
-}
-```
-
-Response:
-```json
-{
-	"ok": true,
-	"session": {
-		"chat_id": 123456789,
-		"user_id": 1,
-		"username": "wallet_bot_user"
-	}
-}
-```
-
-#### DELETE /api/telegram/session
-Descripción: elimina sesión por chatId.
-
-Payload:
-```json
-{
-	"query": {
-		"chatId": 123456789
-	}
-}
-```
-
-Response:
-```json
-{
-	"ok": true
-}
-```
+#### POST /api/telegram/webhook
+Descripción: webhook del bot @WalletsAuraBot. Lo llama Telegram; exige el header `X-Telegram-Bot-Api-Secret-Token` = `TELEGRAM_WEBHOOK_SECRET`. Si el chat no está vinculado responde con el enlace a `/telegram-login`; si lo está, un modelo vía OpenRouter (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, por defecto `google/gemini-2.5-flash-lite`) registra el gasto o ingreso con el servicio de transacciones. Variables: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`.
 
 ---
 
