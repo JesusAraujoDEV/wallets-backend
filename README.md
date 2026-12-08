@@ -1629,7 +1629,7 @@ Response:
 ```
 
 #### POST /api/telegram/webhook
-Descripción: webhook del bot @WalletsAuraBot. Lo llama Telegram; exige el header `X-Telegram-Bot-Api-Secret-Token` = `TELEGRAM_WEBHOOK_SECRET`. Si el chat no está vinculado, o el JWT guardado al vincular venció, responde con el enlace a `/telegram-login` sin llamar al modelo (igual que los saludos, que reciben un mensaje fijo); si lo está, un modelo vía OpenRouter (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, por defecto `qwen/qwen4-35b-a3b`) registra el gasto o ingreso con el servicio de transacciones. Variables: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`.
+Descripción: webhook del bot @WalletsAuraBot. Lo llama Telegram; exige el header `X-Telegram-Bot-Api-Secret-Token` = `TELEGRAM_WEBHOOK_SECRET`. Si el chat no está vinculado, o el JWT guardado al vincular venció, responde con el enlace a `/telegram-login` sin llamar al modelo (igual que los saludos y los comandos `/start`, `/nuevo`, `/balance`, `/historial` y `/logout`, que se responden con funciones fijas en `server/services/telegram_bot/commands.js`); si lo está, un modelo vía OpenRouter (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, por defecto `qwen/qwen4-35b-a3b`) registra el gasto o ingreso con el servicio de transacciones. Variables: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`.
 
 ---
 
