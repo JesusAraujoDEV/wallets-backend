@@ -1,52 +1,71 @@
 'use strict';
 
 const { createTransaction } = require('../transactions/create');
+const { updateTransaction } = require('../transactions/update');
+const { deleteTransaction } = require('../transactions/delete');
+const { TOOLS } = require('./tool_definitions');
 
-const TOOLS = [{
-  type: 'function',
-  function: {
-    name: 'registrar_movimiento',
-    description: 'Registra un gasto o ingreso del usuario en Platica.',
-    parameters: {
-      type: 'object',
-      properties: {
-        monto: { type: 'number', description: 'Monto positivo, en la moneda de la cuenta.' },
-        cuenta_id: { type: 'integer' },
-        categoria_id: { type: 'integer' },
-        descripcion: { type: 'string', description: 'Descripción corta, ej. "Perros calientes".' },
-        fecha: { type: 'string', description: 'YYYY-MM-DD; omitir si es hoy.' },
-      },
-      required: ['monto', 'cuenta_id', 'categoria_id', 'descripcion'],
-    },
-  },
-}];
+const byId = (list, id) => list.find((x) => x.id === Number(id));
+const validDate = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : null);
 
-function validateArgs(ctx, args) {
-  const account = ctx.accounts.find((a) => a.id === Number(args.cuenta_id));
-  const category = ctx.categories.find((c) => c.id === Number(args.categoria_id));
-  const amount = Number(args.monto);
-  if (!account) return { error: 'cuenta_id no existe' };
-  if (!category) return { error: 'categoria_id no existe' };
-  if (!(amount > 0)) return { error: 'monto debe ser mayor que 0' };
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(args.fecha || '') ? args.fecha : ctx.today;
-  return { account, category, amount, date };
+// Users repeat names across currencies ("Efectivo" in VES and in USD): the stated currency picks the twin.
+function pickAccount(ctx, id, currency) {
+  const account = byId(ctx.accounts, id);
+  if (!account || !currency || account.currency === currency) return account;
+  return ctx.accounts.find((x) => x.name.trim().toLowerCase() === account.name.trim().toLowerCase() && x.currency === currency) || account;
 }
 
-// Returns a string for the model: the created row or the reason it failed.
+// One line the user reads; built here so a confirmation never needs a second model call.
+function describe(ctx, tx) {
+  const cat = byId(ctx.categories, tx.categoryId);
+  const acc = byId(ctx.accounts, tx.accountId);
+  const kind = cat?.type === 'ingreso' ? 'Ingreso' : 'Gasto';
+  return `${kind} de ${Number(tx.amount)} ${tx.currency} · ${cat?.name || '?'} · cuenta ${acc?.name || '?'} · ${tx.date}`;
+}
+
+async function registrar(userId, ctx, a) {
+  const account = pickAccount(ctx, a.cuenta_id, a.moneda);
+  const category = byId(ctx.categories, a.categoria_id);
+  if (!account || !category) return { error: 'cuenta_id o categoria_id no existe' };
+  if (!(Number(a.monto) > 0)) return { error: 'monto debe ser mayor que 0' };
+  if (a.moneda !== account.currency) return { error: `la cuenta ${account.name} es en ${account.currency}, no en ${a.moneda}; elige una cuenta en ${a.moneda}` };
+  const tx = {
+    description: String(a.descripcion || category.name).slice(0, 255), amount: Number(a.monto), currency: account.currency,
+    date: validDate(a.fecha) || ctx.today, categoryId: category.id, accountId: account.id,
+  };
+  await createTransaction(userId, tx);
+  return { ok: true, text: `✅ Anotado: ${describe(ctx, tx)}` };
+}
+
+async function corregir(userId, ctx, a) {
+  if (!byId(ctx.recent, a.id)) return { error: 'id no está en los últimos movimientos' };
+  if (a.cuenta_id != null && !byId(ctx.accounts, a.cuenta_id)) return { error: 'cuenta_id no existe' };
+  if (a.categoria_id != null && !byId(ctx.categories, a.categoria_id)) return { error: 'categoria_id no existe' };
+  const account = pickAccount(ctx, a.cuenta_id, a.moneda);
+  if (account && a.moneda && a.moneda !== account.currency) return { error: `la cuenta ${account.name} es en ${account.currency}, no en ${a.moneda}` };
+  const { tx } = await updateTransaction(Number(a.id), userId, {
+    amount: Number(a.monto) > 0 ? Number(a.monto) : undefined, accountId: account?.id, categoryId: a.categoria_id,
+    currency: account?.currency, date: validDate(a.fecha) || undefined, description: a.descripcion,
+  });
+  return { ok: true, text: `✏️ Corregido: ${describe(ctx, tx)}` };
+}
+
+async function eliminar(userId, ctx, a) {
+  const old = byId(ctx.recent, a.id);
+  if (!old) return { error: 'id no está en los últimos movimientos' };
+  await deleteTransaction(old.id, userId);
+  return { ok: true, text: `🗑️ Eliminado: ${describe(ctx, old)}` };
+}
+
+const HANDLERS = { registrar_movimiento: registrar, corregir_movimiento: corregir, eliminar_movimiento: eliminar };
+
 async function runTool(userId, ctx, call) {
-  if (call.function?.name !== 'registrar_movimiento') return JSON.stringify({ error: 'herramienta desconocida' });
-  let args;
-  try { args = JSON.parse(call.function.arguments || '{}'); } catch { return JSON.stringify({ error: 'argumentos inválidos' }); }
-  const v = validateArgs(ctx, args);
-  if (v.error) return JSON.stringify(v);
+  const handler = HANDLERS[call.function?.name];
+  if (!handler) return { error: 'herramienta desconocida' };
   try {
-    const { tx } = await createTransaction(userId, {
-      description: String(args.descripcion || v.category.name).slice(0, 255),
-      amount: v.amount, currency: v.account.currency, date: v.date, categoryId: v.category.id, accountId: v.account.id,
-    });
-    return JSON.stringify({ ok: true, id: tx.id, monto: v.amount, moneda: v.account.currency, cuenta: v.account.name, categoria: v.category.name, fecha: v.date });
+    return await handler(userId, ctx, JSON.parse(call.function.arguments || '{}'));
   } catch (err) {
-    return JSON.stringify({ error: err.message });
+    return { error: err.message };
   }
 }
 
