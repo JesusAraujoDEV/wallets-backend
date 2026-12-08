@@ -1,14 +1,19 @@
 'use strict';
 
+const jwt = require('jsonwebtoken');
 const { models } = require('../../libs/sequelize');
 const { sendMessage } = require('./telegram_api');
 const { runAgent } = require('./run_agent');
+const { isGreeting, welcomeMessage, linkMessage, expiredMessage } = require('./bot_messages');
 
-const WEB_URL = process.env.TELEGRAM_LINK_BASE_URL || 'https://platica.lat';
-
-function linkMessage(msg) {
-  const params = new URLSearchParams({ chat_id: String(msg.chat.id), username: msg.from?.username || '' });
-  return `Hola, soy el asistente de Platica. Para registrar tus gastos aquí, conecta tu cuenta:\n${WEB_URL}/telegram-login?${params}`;
+// The JWT saved at link time is the bot's proof of login: expired or foreign token = relink, no model call.
+function hasValidToken(session) {
+  try {
+    const decoded = jwt.verify(session.jwtToken, process.env.JWT_SECRET);
+    return Number(decoded.id) === Number(session.userId);
+  } catch {
+    return false;
+  }
 }
 
 async function handleUpdate(update) {
@@ -17,6 +22,8 @@ async function handleUpdate(update) {
   const chatId = msg.chat.id;
   const session = await models.TelegramSession.findByPk(chatId);
   if (!session) return sendMessage(chatId, linkMessage(msg));
+  if (!hasValidToken(session)) return sendMessage(chatId, expiredMessage(msg));
+  if (isGreeting(msg.text)) return sendMessage(chatId, welcomeMessage());
   try {
     return await sendMessage(chatId, await runAgent(session.userId, chatId, msg.text));
   } catch (err) {

@@ -18,7 +18,7 @@ function systemPrompt(ctx) {
   const accounts = ctx.accounts.map((a) => `${a.id}: ${a.name} (${a.currency})`).join('\n');
   const categories = ctx.categories.map((c) => `${c.id}: ${c.name} (${c.type})`).join('\n');
   return [
-    'Eres el asistente de Platica en Telegram. Registras los gastos e ingresos del usuario.',
+    'Eres Platica Bot 🪙, el asistente de Platica en Telegram. Registras los gastos e ingresos del usuario.',
     `Hoy es ${ctx.today} (hora de Venezuela).`,
     `Cuentas (id: nombre (moneda)):\n${accounts || 'ninguna'}`,
     `Categorías (id: nombre (tipo)):\n${categories || 'ninguna'}`,
