@@ -3,6 +3,7 @@
 const { createTransaction } = require('../transactions/create');
 const { updateTransaction } = require('../transactions/update');
 const { deleteTransaction } = require('../transactions/delete');
+const accountService = require('../account_service');
 const { TOOLS } = require('./tool_definitions');
 
 const byId = (list, id) => list.find((x) => x.id === Number(id));
@@ -57,7 +58,18 @@ async function eliminar(userId, ctx, a) {
   return { ok: true, text: `🗑️ Eliminado: ${describe(ctx, old)}` };
 }
 
-const HANDLERS = { registrar_movimiento: registrar, corregir_movimiento: corregir, eliminar_movimiento: eliminar };
+async function ajustarSaldo(userId, ctx, a) {
+  const account = pickAccount(ctx, a.cuenta_id, a.moneda);
+  if (!account) return { error: 'cuenta_id no existe' };
+  if (a.moneda !== account.currency) return { error: `la cuenta ${account.name} es en ${account.currency}, no en ${a.moneda}` };
+  const target = Number(a.saldo);
+  if (!Number.isFinite(target)) return { error: 'saldo inválido' };
+  await accountService.update(account.id, userId, { balance: target });
+  const before = Number(account.balance);
+  return { ok: true, text: `⚖️ ${account.name}: ${before} → ${target} ${account.currency}` };
+}
+
+const HANDLERS = { registrar_movimiento: registrar, corregir_movimiento: corregir, eliminar_movimiento: eliminar, ajustar_saldo: ajustarSaldo };
 
 async function runTool(userId, ctx, call) {
   const handler = HANDLERS[call.function?.name];

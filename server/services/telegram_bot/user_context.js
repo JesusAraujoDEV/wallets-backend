@@ -10,7 +10,7 @@ function todayInCaracas() {
 
 async function loadUserContext(userId) {
   const [accounts, categories, recent] = await Promise.all([
-    models.Account.findAll({ where: { userId }, attributes: ['id', 'name', 'currency'], raw: true }),
+    models.Account.findAll({ where: { userId }, attributes: ['id', 'name', 'currency', 'balance'], raw: true }),
     models.Category.findAll({ where: { userId, isSystem: false }, attributes: ['id', 'name', 'type'], raw: true }),
     models.Transaction.findAll({
       where: { userId, status: 'completed' },
@@ -43,10 +43,11 @@ const RULES = [
   '- Si no hay coincidencia, elige la categoría más parecida del tipo correcto. Usa solo ids de las listas; nunca inventes.',
   '- Si el usuario corrige algo ("no, era...", "cámbialo", "esa categoría no"), usa corregir_movimiento con el id de ÚLTIMOS MOVIMIENTOS. NUNCA registres otra vez para corregir.',
   '- Si pide borrar o dice que lo anotaste dos veces, usa eliminar_movimiento.',
+  '- Si dice cuánto TIENE ahora en una cuenta ("en X tengo 100", "actualiza el saldo"), usa ajustar_saldo una vez por cuenta. No lo confundas con un gasto o ingreso.',
   '- Si falta el monto, pregunta. Si no dice con qué pagó y hay varias cuentas de esa moneda, pregunta "¿Con qué cuenta?" nombrando solo las de esa moneda.',
   '- Nunca digas que anotaste, corregiste o borraste algo sin llamar a la herramienta. Si parece repetido de un movimiento reciente, pregunta si es uno nuevo.',
   '- Nunca muestres ids al usuario; usa nombres.',
-  '- Responde corto, en español venezolano amable. Si piden algo distinto (consultas, saldos), di que por ahora solo anotas, corriges y borras movimientos.',
+  '- Responde corto, en español venezolano amable. Si piden algo distinto (consultas, reportes), di que por ahora solo anotas, corriges y borras movimientos y ajustas saldos.',
 ].join('\n');
 
 function systemPrompt(ctx) {
